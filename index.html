@@ -202,7 +202,7 @@
       </select>
       <input id="scoreInput" type="number" min="0" max="100" placeholder="درجة %">
       <div class="datetime-pair">
-        <input id="dateInput" type="date" aria-label="تاريخ المهمة">
+        <input id="dateInput" type="text" dir="ltr" placeholder="YYYY-MM-DD" aria-label="تاريخ المهمة" onfocus="this.type='date'" onblur="if(!this.value)this.type='text'">
         <input id="timeInput" type="time" aria-label="وقت المهمة">
       </div>
     </div>
@@ -355,7 +355,8 @@
       const subject = document.getElementById("subjectInput").value;
       const rawScore = document.getElementById("scoreInput").value;
       const score = rawScore === "" ? null : Math.max(0, Math.min(100, Number(rawScore)));
-      const dateVal = document.getElementById("dateInput").value;
+      const dateInput = document.getElementById("dateInput");
+      const dateVal = dateInput.value.trim();
       const timeVal = document.getElementById("timeInput").value;
       const dueTime = dateVal ? (timeVal ? `${dateVal}T${timeVal}` : `${dateVal}T00:00`) : "";
 
@@ -371,7 +372,8 @@
 
       document.getElementById("taskInput").value = "";
       document.getElementById("scoreInput").value = "";
-      document.getElementById("dateInput").value = "";
+      dateInput.value = "";
+      dateInput.type = "text";
       document.getElementById("timeInput").value = "";
       saveTasks();
       render();
