@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title> SmartStudyAssistant </title
+  <title>Smart Study Assistant</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -13,6 +13,7 @@
       padding: 20px 12px;
       display: flex;
       justify-content: center;
+      color: #222;
     }
     .container {
       width: 540px;
@@ -23,7 +24,7 @@
       box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
     }
     h2, h3 { margin-top: 0; color: #222; }
-    h2 { text-align: center; font-size: 22px; }
+    h2 { text-align: center; font-size: 22px; margin-bottom: 14px; }
     h3 { font-size: 16px; margin-bottom: 10px; }
     .box {
       background: #f4f8fb;
@@ -53,18 +54,16 @@
     }
     .row-grid {
       display: grid;
-      grid-template-columns: 1fr 75px 95px auto;
+      grid-template-columns: 1fr 95px 120px;
       gap: 8px;
       margin-bottom: 10px;
     }
     @media (max-width: 480px) {
-      .row-grid {
-        grid-template-columns: 1fr 1fr;
-      }
+      .row-grid { grid-template-columns: 1fr 1fr; }
     }
     .actions-row {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       margin-bottom: 12px;
     }
@@ -83,45 +82,30 @@
     input, select, textarea {
       width: 100%;
       padding: 10px;
-      border: 1.5px solid #ddd;
+      border: 1px solid #ccc;
       border-radius: 8px;
       font-size: 14px;
       font-family: inherit;
-      background: #fff;
-    }
-    textarea {
-      min-height: 85px;
-      resize: vertical;
     }
     button {
+      padding: 10px 12px;
       border: none;
       border-radius: 8px;
-      padding: 10px 12px;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: bold;
+      background: #2c7be5;
       color: #fff;
-      white-space: nowrap;
+      font-size: 14px;
+      cursor: pointer;
     }
-    .add-btn { background: #2ecc71; }
-    .smart-btn { background: #3498db; }
-    .clear-btn { background: #f39c12; }
-    .export-btn { background: #6c5ce7; }
-    .gemini-btn { background: #00897b; }
-    .timer-btn { background: #0984e3; padding: 6px 10px; }
-    .delete-btn { background: #e74c3c; padding: 6px 10px; }
-    .actions-row button {
-      font-size: 12px;
-      padding: 9px 8px;
-      white-space: normal;
-      line-height: 1.3;
-    }
+    button.secondary { background: #6c757d; }
+    button.success { background: #2ecc71; }
+    button.danger { background: #e74c3c; }
     ul { list-style: none; padding: 0; margin: 0; }
     li {
-      background: #f9f9f9;
-      border-right: 4px solid #3498db;
-      border-radius: 8px;
+      background: #f9fbfc;
+      border: 1px solid #e3e8ee;
+      border-right: 4px solid #2c7be5;
       padding: 10px 12px;
+      border-radius: 8px;
       margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
@@ -135,7 +119,12 @@
       color: #777;
       text-decoration: line-through;
     }
-    .meta { font-size: 12px; color: #555; margin-top: 4px; text-decoration: none; }
+    .meta {
+      font-size: 12px;
+      color: #555;
+      margin-top: 4px;
+      text-decoration: none;
+    }
     .btns { display: flex; gap: 6px; flex-shrink: 0; }
     .summary-box {
       margin-top: 16px;
@@ -157,260 +146,159 @@
       margin-top: 8px;
       line-height: 1.5;
     }
+    #timerBox {
+      display: none;
+      background: #e8f4fd;
+      border: 1px solid #b6dcf8;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    #fileInput { display: none; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h2>الدراسة الذكي</h2>
+    <h2>Smart Study Assistant</h2>
 
-    <!-- بانر التنبيه عند حلول وقت المهمة -->
-    <div class="alarm-banner" id="alarmBanner">
+    <div id="alarmBanner" class="alarm-banner">
       <span id="alarmText">حان وقت المهمة!</span>
-      <button type="button" class="delete-btn" onclick="dismissAlarm()">إيقاف</button>
+      <button type="button" class="secondary" onclick="dismissAlarm()">إيقاف</button>
     </div>
 
-    <div class="box" id="weaknessBox">أضعف مادة: لا توجد بيانات بعد</div>
+    <div id="timerBox">
+      <span id="timerText">25:00</span>
+      <button type="button" class="danger" onclick="stopTimer()">إيقاف المؤقت</button>
+    </div>
 
-    <!-- المهمة في سطر كامل -->
+    <div id="weakBox" class="box">أضعف مادة: لا توجد بيانات بعد</div>
+
     <div class="row">
-      <input type="text" id="taskInput" placeholder="اكتب مهمة دراسية...">
+      <input id="taskInput" type="text" placeholder="اكتب مهمة دراسية...">
     </div>
 
-    <!-- المادة + الدرجة + وقت المنبه + زر الإضافة -->
     <div class="row-grid">
-      <select id="subjectSelect">
+      <select id="subjectInput">
         <option value="البرمجة">البرمجة</option>
         <option value="التاريخ">التاريخ</option>
         <option value="اللغة العربية">اللغة العربية</option>
         <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
       </select>
-      <input type="number" id="scoreInput" min="0" max="100" placeholder="درجة %">
-      <input type="time" id="dueTimeInput" title="وقت المنبه (اختياري)">
-      <button type="button" class="add-btn" onclick="addTask()">إضافة</button>
+      <input id="scoreInput" type="number" min="0" max="100" placeholder="درجة %">
+      <input id="dueInput" type="datetime-local">
     </div>
 
-    <!-- أزرار التحكم والنسخ الاحتياطي -->
+    <div class="row">
+      <button type="button" class="success" style="width:100%" onclick="addTask()">إضافة</button>
+    </div>
+
     <div class="actions-row">
-      <button type="button" class="smart-btn" onclick="sortByWeakness()">ترتيب حسب الأضعف</button>
-      <button type="button" class="clear-btn" onclick="clearCompletedTasks()">مسح المنجز</button>
-      <button type="button" class="export-btn" onclick="exportData()">تصدير JSON</button>
-      <button type="button" class="gemini-btn" onclick="document.getElementById('importFile').click()">استيراد JSON</button>
-      <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importData(event)">
+      <button type="button" class="secondary" onclick="sortByWeakest()">ترتيب حسب الأضعف</button>
+      <button type="button" class="danger" onclick="clearDone()">مسح المنجز</button>
+      <button type="button" onclick="exportTasks()">تصدير JSON</button>
     </div>
 
-    <div class="box" id="timerBox" style="display:none;">
-      المؤقت: <strong id="timerText">25:00</strong>
-      <button type="button" class="delete-btn" onclick="stopTimer()">إيقاف</button>
+    <div class="row">
+      <button type="button" class="secondary" style="width:100%" onclick="document.getElementById('fileInput').click()">استيراد JSON</button>
+      <input id="fileInput" type="file" accept="application/json" onchange="importTasks(event)">
     </div>
 
     <ul id="taskList"></ul>
 
     <div class="summary-box">
       <h3>ملخص ذكي للدرس (Gemini + بديل محلي)</h3>
-
-      <!-- مفتاح API وزر الحفظ جنب بعض -->
       <div class="api-row">
-        <input type="password" id="geminiKeyInput" placeholder="مفتاح Gemini API (للتجربة المحلية)">
-        <button type="button" class="export-btn" onclick="saveApiKey()">حفظ المفتاح</button>
+        <input id="apiKeyInput" type="password" placeholder="مفتاح Gemini API (للتجربة المحلية)">
+        <button type="button" onclick="saveApiKey()">حفظ المفتاح</button>
       </div>
-
-      <textarea id="lessonText" placeholder="الصق فقرة من الدرس هنا..."></textarea>
-
-      <!-- زرا التلخيص متساويان في صف واحد -->
+      <textarea id="lessonInput" rows="4" placeholder="الصق فقرة من الدرس هنا..."></textarea>
       <div class="summary-actions">
-        <button type="button" class="gemini-btn" onclick="summarizeWithGemini()">تلخيص بـ Gemini</button>
-        <button type="button" class="smart-btn" onclick="summarizeLesson()">لخّص محليًا</button>
+        <button type="button" onclick="summarizeWithGemini()">تلخيص بـ Gemini</button>
+        <button type="button" class="secondary" onclick="summarizeLocal()">تلخيص محلي سريع</button>
       </div>
-
-      <div class="summary-out" id="summaryOutput">الملخص هيظهر هنا.</div>
-      <div class="note">ملاحظة: في النسخ النهائية يُفضّل تمرير طلبات API عبر خادم خلفي (Backend) لحماية المفتاح. يعمل المنبه طالما الصفحة مفتوحة.</div>
+      <div id="summaryOut" class="summary-out">النتيجة ستظهر هنا...</div>
+      <div class="note">يتم حفظ المهام محليًا في المتصفح (localStorage).</div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "smartStudyTasks_v1";
-    const API_KEY_STORAGE = "geminiApiKey_v1";
-    let tasks = [];
+    const STORAGE_KEY = "smart_study_tasks_v1";
+    const API_KEY_STORAGE = "gemini_api_key_v1";
+    let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     let timerInterval = null;
-    let beepInterval = null;
+    let audioCtx = null;
 
-    function loadApiKey() {
-      try {
-        const savedKey = localStorage.getItem(API_KEY_STORAGE);
-        if (savedKey) {
-          document.getElementById("geminiKeyInput").value = savedKey;
-        }
-      } catch (e) {}
+    document.getElementById("apiKeyInput").value = localStorage.getItem(API_KEY_STORAGE) || "";
+
+    function saveTasks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
     }
 
     function saveApiKey() {
-      const key = document.getElementById("geminiKeyInput").value.trim();
-      if (!key) {
-        alert("اكتب مفتاح API أولاً.");
-        return;
-      }
-      try {
-        localStorage.setItem(API_KEY_STORAGE, key);
-        alert("تم حفظ المفتاح محليًا على هذا الجهاز.");
-      } catch (e) {
-        alert("تعذر حفظ المفتاح في المتصفح.");
-      }
-    }
-
-    function loadTasks() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        tasks = raw ? JSON.parse(raw) : [];
-        if (!Array.isArray(tasks)) tasks = [];
-      } catch (e) {
-        tasks = [];
-      }
-      render();
-    }
-
-    function saveTasks() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-      } catch (e) {}
-    }
-
-    function addTask() {
-      const input = document.getElementById("taskInput");
-      const subject = document.getElementById("subjectSelect").value;
-      const scoreRaw = document.getElementById("scoreInput").value;
-      const dueTime = document.getElementById("dueTimeInput").value;
-      const text = input.value.trim();
-
-      if (!text) {
-        alert("من فضلك اكتب مهمة أولاً!");
-        return;
-      }
-
-      const score = scoreRaw === "" ? 50 : Math.max(0, Math.min(100, Number(scoreRaw)));
-
-      tasks.push({
-        id: Date.now(),
-        text,
-        subject,
-        score,
-        dueTime: dueTime || "",
-        reminded: false,
-        done: false
-      });
-
-      tasks.sort((a, b) => Number(a.done) - Number(b.done) || a.score - b.score);
-      saveTasks();
-      render();
-      input.value = "";
-      document.getElementById("scoreInput").value = "";
-      document.getElementById("dueTimeInput").value = "";
-      input.focus();
-    }
-
-    function toggleTask(id) {
-      tasks = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
-      saveTasks();
-      render();
-    }
-
-    function deleteTask(id, event) {
-      event.stopPropagation();
-      tasks = tasks.filter(t => t.id !== id);
-      saveTasks();
-      render();
-    }
-
-    function clearCompletedTasks() {
-      const hasDone = tasks.some(t => t.done);
-      if (!hasDone) {
-        alert("لا توجد مهام منجزة لمسحها.");
-        return;
-      }
-      tasks = tasks.filter(t => !t.done);
-      saveTasks();
-      render();
-    }
-
-    function sortByWeakness() {
-      tasks.sort((a, b) => Number(a.done) - Number(b.done) || a.score - b.score);
-      saveTasks();
-      render();
+      const key = document.getElementById("apiKeyInput").value.trim();
+      localStorage.setItem(API_KEY_STORAGE, key);
+      alert("تم حفظ المفتاح محليًا.");
     }
 
     function playBeep() {
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        osc.frequency.value = 880;
+        gain.gain.value = 0.15;
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(audioCtx.destination);
         osc.start();
-        setTimeout(() => {
-          osc.stop();
-          ctx.close();
-        }, 300);
+        setTimeout(() => osc.stop(), 400);
       } catch (e) {}
     }
 
     function triggerAlarm(task) {
-      const banner = document.getElementById("alarmBanner");
-      const textEl = document.getElementById("alarmText");
-      textEl.textContent = `⏰ حان وقت: ${task.text} (${task.subject})`;
-      banner.style.display = "flex";
-
+      task.alarmed = true;
+      saveTasks();
       playBeep();
-      if (beepInterval) clearInterval(beepInterval);
-      beepInterval = setInterval(playBeep, 1500);
+      document.getElementById("alarmText").textContent = `حان وقت المهمة: ${task.text} (${task.subject})`;
+      document.getElementById("alarmBanner").style.display = "flex";
     }
 
     function dismissAlarm() {
       document.getElementById("alarmBanner").style.display = "none";
-      if (beepInterval) {
-        clearInterval(beepInterval);
-        beepInterval = null;
-      }
     }
 
     function checkAlarms() {
-      const now = new Date();
-      const currentHHMM =
-        String(now.getHours()).padStart(2, "0") + ":" +
-        String(now.getMinutes()).padStart(2, "0");
-
+      const now = Date.now();
       let changed = false;
       tasks.forEach(task => {
-        if (!task.done && task.dueTime && !task.reminded && task.dueTime === currentHHMM) {
-          task.reminded = true;
-          changed = true;
-          triggerAlarm(task);
+        if (!task.done && !task.alarmed && task.dueTime) {
+          const dueMs = new Date(task.dueTime).getTime();
+          if (!Number.isNaN(dueMs) && now >= dueMs) {
+            changed = true;
+            triggerAlarm(task);
+          }
         }
       });
-
-      if (changed) {
-        saveTasks();
-      }
+      if (changed) saveTasks();
     }
 
     setInterval(checkAlarms, 15000);
 
     function startFocusTimer(taskTitle, event) {
-      event.stopPropagation();
+      if (event) event.stopPropagation();
       stopTimer();
-
       let remaining = 25 * 60;
       const box = document.getElementById("timerBox");
       const textEl = document.getElementById("timerText");
-      box.style.display = "block";
+      box.style.display = "flex";
 
       function updateText() {
         const mins = String(Math.floor(remaining / 60)).padStart(2, "0");
         const secs = String(remaining % 60).padStart(2, "0");
-        textEl.textContent = `${mins}:${secs} — ${taskTitle}`;
+        textEl.textContent = `${mins}:${secs} - ${taskTitle}`;
       }
 
       updateText();
@@ -419,7 +307,7 @@
         if (remaining < 0) {
           stopTimer();
           playBeep();
-          alert(`انتهت جلسة المذاكرة الخاصة بـ: ${taskTitle}`);
+          alert(`انتهت جلسة التركيز الخاصة بـ ${taskTitle}`);
           return;
         }
         updateText();
@@ -434,15 +322,137 @@
       document.getElementById("timerBox").style.display = "none";
     }
 
-    function updateWeaknessBox() {
-      const box = document.getElementById("weaknessBox");
-      const pending = tasks.filter(t => !t.done);
+    function updateWeakest() {
+      const box = document.getElementById("weakBox");
+      const pending = tasks.filter(t => !t.done && typeof t.score === "number" && !Number.isNaN(t.score));
       if (!pending.length) {
-        box.textContent = tasks.length ? "أحسنت! أنهيت كل المهام." : "أضعف مادة: لا توجد بيانات بعد";
+        box.textContent = "أضعف مادة: لا توجد بيانات بعد";
         return;
       }
       const weakest = [...pending].sort((a, b) => a.score - b.score)[0];
       box.textContent = `أضعف مادة حاليًا: ${weakest.subject} (${weakest.score}%) — يُنصح بالبدء بها`;
+    }
+
+    function addTask() {
+      const text = document.getElementById("taskInput").value.trim();
+      if (!text) return;
+      const subject = document.getElementById("subjectInput").value;
+      const rawScore = document.getElementById("scoreInput").value;
+      const score = rawScore === "" ? null : Math.max(0, Math.min(100, Number(rawScore)));
+      const dueTime = document.getElementById("dueInput").value || "";
+
+      tasks.unshift({
+        id: Date.now(),
+        text,
+        subject,
+        score,
+        dueTime,
+        done: false,
+        alarmed: false
+      });
+
+      document.getElementById("taskInput").value = "";
+      document.getElementById("scoreInput").value = "";
+      document.getElementById("dueInput").value = "";
+      saveTasks();
+      render();
+    }
+
+    function toggleTask(id) {
+      const t = tasks.find(item => item.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      saveTasks();
+      render();
+    }
+
+    function deleteTask(id, event) {
+      event.stopPropagation();
+      tasks = tasks.filter(item => item.id !== id);
+      saveTasks();
+      render();
+    }
+
+    function sortByWeakest() {
+      tasks.sort((a, b) => (a.score ?? 999) - (b.score ?? 999));
+      saveTasks();
+      render();
+    }
+
+    function clearDone() {
+      tasks = tasks.filter(t => !t.done);
+      saveTasks();
+      render();
+    }
+
+    function exportTasks() {
+      const blob = new Blob([JSON.stringify(tasks, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "smart-study-tasks.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importTasks(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed)) {
+            tasks = parsed;
+            saveTasks();
+            render();
+          }
+        } catch (e) {
+          alert("ملف JSON غير صالح.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function summarizeLocal() {
+      const text = document.getElementById("lessonInput").value.trim();
+      const out = document.getElementById("summaryOut");
+      if (!text) {
+        out.textContent = "اكتب أو الصق فقرة من الدرس أولًا.";
+        return;
+      }
+      const sentences = text.split(/[.!؟\n]+/).map(s => s.trim()).filter(Boolean);
+      const top = sentences.slice(0, 3).map(s => `• ${s}`).join("\n");
+      out.textContent = top || text.slice(0, 240);
+    }
+
+    async function summarizeWithGemini() {
+      const key = (document.getElementById("apiKeyInput").value || localStorage.getItem(API_KEY_STORAGE) || "").trim();
+      const text = document.getElementById("lessonInput").value.trim();
+      const out = document.getElementById("summaryOut");
+      if (!key) {
+        out.textContent = "أدخل مفتاح Gemini API أولًا أو استخدم التلخيص المحلي.";
+        return;
+      }
+      if (!text) {
+        out.textContent = "الصق فقرة من الدرس أولًا.";
+        return;
+      }
+      out.textContent = "جاري التلخيص...";
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `لخص الفقرة الدراسية التالية في نقاط واضحة ومختصرة بالعربية:\n${text}` }] }]
+          })
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        out.textContent = reply || "تعذر استخراج الملخص.";
+      } catch (e) {
+        out.textContent = "حدث خطأ أثناء الاتصال بـ Gemini.";
+      }
     }
 
     function render() {
@@ -460,8 +470,9 @@
 
         const meta = document.createElement("div");
         meta.className = "meta";
-        const timeText = task.dueTime ? ` • ⏰ ${task.dueTime}` : "";
-        meta.textContent = `${task.subject} • الدرجة: ${task.score}%${timeText}`;
+        const scorePart = task.score !== null && task.score !== undefined ? ` • الدرجة: ${task.score}%` : "";
+        const timePart = task.dueTime ? ` • ${task.dueTime.replace("T", " ")}` : "";
+        meta.textContent = `${task.subject}${scorePart}${timePart}`;
 
         info.appendChild(title);
         info.appendChild(meta);
@@ -469,19 +480,18 @@
         const btns = document.createElement("div");
         btns.className = "btns";
 
-        const timerBtn = document.createElement("button");
-        timerBtn.type = "button";
-        timerBtn.className = "timer-btn";
-        timerBtn.textContent = "25 د";
-        timerBtn.onclick = (e) => startFocusTimer(task.text, e);
+        const focusBtn = document.createElement("button");
+        focusBtn.type = "button";
+        focusBtn.textContent = "25 د";
+        focusBtn.onclick = (e) => startFocusTimer(task.text, e);
 
         const delBtn = document.createElement("button");
         delBtn.type = "button";
-        delBtn.className = "delete-btn";
+        delBtn.className = "danger";
         delBtn.textContent = "حذف";
         delBtn.onclick = (e) => deleteTask(task.id, e);
 
-        btns.appendChild(timerBtn);
+        btns.appendChild(focusBtn);
         btns.appendChild(delBtn);
 
         li.appendChild(info);
@@ -489,130 +499,10 @@
         list.appendChild(li);
       });
 
-      updateWeaknessBox();
+      updateWeakest();
     }
 
-    function summarizeLesson(prefix = "") {
-      const text = document.getElementById("lessonText").value.trim();
-      const out = document.getElementById("summaryOutput");
-      if (!text) {
-        out.textContent = "اكتب أو الصق نصًا أولاً.";
-        return;
-      }
-      const words = text.split(/\s+/).filter(Boolean).length;
-      const sentences = text.split(/[.؟!،\n]/).map(s => s.trim()).filter(Boolean);
-      const top = sentences.slice(0, 2).join(" — ");
-      out.textContent = `${prefix}عدد الكلمات: ${words}\nالملخص المبدئي: ${top}`;
-    }
-
-    async function summarizeWithGemini() {
-      const text = document.getElementById("lessonText").value.trim();
-      const out = document.getElementById("summaryOutput");
-      const inputKey = document.getElementById("geminiKeyInput").value.trim();
-      let savedKey = "";
-      try {
-        savedKey = localStorage.getItem(API_KEY_STORAGE) || "";
-      } catch (e) {}
-      const apiKey = inputKey || savedKey;
-
-      if (!text) {
-        out.textContent = "اكتب أو الصق نص الدرس أولاً.";
-        return;
-      }
-
-      if (!apiKey) {
-        summarizeLesson("لا يوجد مفتاح API؛ تم استخدام الملخص المحلي:\n");
-        return;
-      }
-
-      out.textContent = "جاري التلخيص عبر Gemini...";
-
-      try {
-        const prompt = `لخّص النص الدراسي التالي في نقاط قصيرة وواضحة باللغة العربية، ثم اذكر خطوة مذاكرة واحدة:\n\n${text}`;
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }]
-            })
-          }
-        );
-
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error?.message || "فشل الاتصال بالواجهة");
-        }
-
-        const reply =
-          data.candidates?.[0]?.content?.parts
-            ?.map((p) => p.text || "")
-            .join("")
-            .trim() || "لم يتم استلام نص من النموذج.";
-
-        out.textContent = reply;
-      } catch (err) {
-        summarizeLesson(`تعذر الاتصال بـ Gemini (${err.message}). تم تشغيل الملخص المحلي:\n`);
-      }
-    }
-
-    function exportData() {
-      const blob = new Blob([JSON.stringify(tasks, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "smart-study-backup.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function importData(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (!Array.isArray(parsed)) {
-            alert("ملف JSON غير صالح. تأكد أنه نفس ملف النسخة الاحتياطية.");
-            return;
-          }
-
-          tasks = parsed
-            .filter(item => item && typeof item.text === "string" && item.text.trim() !== "")
-            .map((item, idx) => ({
-              id: item.id || Date.now() + idx,
-              text: item.text.trim(),
-              subject: typeof item.subject === "string" ? item.subject : "البرمجة",
-              score: Number.isFinite(Number(item.score)) ? Math.max(0, Math.min(100, Number(item.score))) : 50,
-              dueTime: typeof item.dueTime === "string" ? item.dueTime : "",
-              reminded: Boolean(item.reminded),
-              done: Boolean(item.done)
-            }));
-
-          saveTasks();
-          render();
-          alert("تم استيراد المهام بنجاح!");
-        } catch (err) {
-          alert("تعذر قراءة الملف. تأكد أنه ملف JSON سليم.");
-        } finally {
-          event.target.value = "";
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    document.getElementById("taskInput").addEventListener("keydown", function(e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        addTask();
-      }
-    });
-
-    loadApiKey();
-    loadTasks();
+    render();
   </script>
 </body>
 </html>
