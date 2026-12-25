@@ -54,18 +54,26 @@
     }
     .row-grid {
       display: grid;
-      grid-template-columns: 1fr 95px 120px;
+      grid-template-columns: 1fr 95px 155px;
       gap: 8px;
       margin-bottom: 10px;
     }
     @media (max-width: 480px) {
       .row-grid { grid-template-columns: 1fr 1fr; }
+      .row-grid input[type="datetime-local"] { grid-column: 1 / -1; }
     }
     .actions-row {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
       margin-bottom: 12px;
+    }
+    .actions-row button {
+      font-size: 12px;
+      padding: 10px 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .api-row {
       display: grid;
@@ -86,6 +94,11 @@
       border-radius: 8px;
       font-size: 14px;
       font-family: inherit;
+    }
+    input[type="datetime-local"] {
+      direction: ltr;
+      text-align: left;
+      font-size: 13px;
     }
     button {
       padding: 10px 12px;
