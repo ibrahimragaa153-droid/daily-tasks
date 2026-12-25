@@ -54,13 +54,20 @@
     }
     .row-grid {
       display: grid;
-      grid-template-columns: 1fr 95px 155px;
+      grid-template-columns: 1fr 110px;
       gap: 8px;
       margin-bottom: 10px;
     }
-    @media (max-width: 480px) {
-      .row-grid { grid-template-columns: 1fr 1fr; }
-      .row-grid input[type="datetime-local"] { grid-column: 1 / -1; }
+    .datetime-pair {
+      display: grid;
+      grid-template-columns: 1fr 130px;
+      gap: 8px;
+      grid-column: 1 / -1;
+    }
+    .datetime-pair input {
+      direction: ltr;
+      text-align: left;
+      font-size: 13px;
     }
     .actions-row {
       display: grid;
@@ -69,11 +76,9 @@
       margin-bottom: 12px;
     }
     .actions-row button {
-      font-size: 12px;
+      font-size: 13px;
       padding: 10px 6px;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
     .api-row {
       display: grid;
@@ -94,11 +99,6 @@
       border-radius: 8px;
       font-size: 14px;
       font-family: inherit;
-    }
-    input[type="datetime-local"] {
-      direction: ltr;
-      text-align: left;
-      font-size: 13px;
     }
     button {
       padding: 10px 12px;
@@ -201,7 +201,10 @@
         <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
       </select>
       <input id="scoreInput" type="number" min="0" max="100" placeholder="درجة %">
-      <input id="dueInput" type="datetime-local">
+      <div class="datetime-pair">
+        <input id="dateInput" type="date" aria-label="تاريخ المهمة">
+        <input id="timeInput" type="time" aria-label="وقت المهمة">
+      </div>
     </div>
 
     <div class="row">
@@ -209,7 +212,7 @@
     </div>
 
     <div class="actions-row">
-      <button type="button" class="secondary" onclick="sortByWeakest()">ترتيب حسب الأضعف</button>
+      <button type="button" class="secondary" onclick="sortByWeakest()">الأضعف</button>
       <button type="button" class="danger" onclick="clearDone()">مسح المنجز</button>
       <button type="button" onclick="exportTasks()">تصدير JSON</button>
     </div>
@@ -352,7 +355,9 @@
       const subject = document.getElementById("subjectInput").value;
       const rawScore = document.getElementById("scoreInput").value;
       const score = rawScore === "" ? null : Math.max(0, Math.min(100, Number(rawScore)));
-      const dueTime = document.getElementById("dueInput").value || "";
+      const dateVal = document.getElementById("dateInput").value;
+      const timeVal = document.getElementById("timeInput").value;
+      const dueTime = dateVal ? (timeVal ? `${dateVal}T${timeVal}` : `${dateVal}T00:00`) : "";
 
       tasks.unshift({
         id: Date.now(),
@@ -366,7 +371,8 @@
 
       document.getElementById("taskInput").value = "";
       document.getElementById("scoreInput").value = "";
-      document.getElementById("dueInput").value = "";
+      document.getElementById("dateInput").value = "";
+      document.getElementById("timeInput").value = "";
       saveTasks();
       render();
     }
